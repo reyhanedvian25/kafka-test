@@ -1,0 +1,20 @@
+import com.kms.katalon.core.webservice.keyword.WSBuiltInKeywords as WS
+import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
+import com.katalon.plugin.api.mocking.APIMocking  // Ensure Mock API plugin is installed
+
+// Start the mock session (Producer role starts here)
+APIMocking.createAPIMockSession('localhost', 8080, 443)
+
+// Define a mock rule for a GET request (simulating producer response)
+APIMocking.apiMockRule('GET', '/api/users', null, null, null, null, null, null, 200, ['Content-Type': 'application/json'], '[{"id":1,"name":"John Doe","email":"john@example.com"}]')
+
+// Now act as consumer: Create a request object in Object Repository (do this manually first)
+// Assume you've created a REST request object in Object Repository named 'API_Objects/GetUsers' with URL: http://localhost:8080/api/users and Method: GET
+
+// Send request as consumer and verify
+def response = WS.sendRequest(findTestObject('API_Objects/GetUsers'))
+WS.verifyResponseStatusCode(response, 200)
+WS.verifyElementPropertyValue(response, '[0].name', 'John Doe')  // Verify using dataset (simple JSON array)
+
+// Stop the mock session
+APIMocking.stopAPIMockSession()
